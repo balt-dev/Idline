@@ -87,7 +87,6 @@ public static class Hooks {
     internal static Color NewSecondaryTimerColor = Calc.HexToColor("fbbdf0");
 
     private static void ILSpeedrunTimerDisplayDrawTime(ILContext il) {
-        SpeedrunTimerDisplay _;
         ILCursor cur = new(il);
         if (!cur.TryGotoNext(MoveType.After, instr => instr.MatchLdarg3()))
             throw new InvalidOperationException("Failed to hook speedrun timer display color for idling.");
