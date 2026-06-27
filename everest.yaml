@@ -1,5 +1,5 @@
 - Name: Idline
-  Version: 1.0.0.0
+  Version: 1.0.0.1
   DLL: bin/Idline.dll
   Dependencies:
     - Name: EverestCore

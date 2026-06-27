@@ -45,26 +45,27 @@ public static class Hooks {
             self.Add(new StIdleComponent(self.AddState("Idle", StIdle.OnUpdate, StIdle.Coroutine, null, StIdle.OnEnd)));
     }
     
-    private static readonly Stopwatch IdleStopwatch = Stopwatch.StartNew();
+    private static float IdleTimer = 0f;
 
     public static bool WantsIdle =>
-        IdleStopwatch.Elapsed.Minutes >= IdlineModule.Settings.IdleTime ||
+        IdleTimer / 60f >= IdlineModule.Settings.IdleTime ||
         IdlineModule.Settings.ForceIdle.Pressed;
 
     private static void OnPlayerNormalBegin(On.Celeste.Player.orig_NormalBegin orig, Player self) {
         orig(self);
-        IdleStopwatch.Restart();
+        IdleTimer = 0f;
     }
 
     private static void OnPlayerNormalEnd(On.Celeste.Player.orig_NormalEnd orig, Player self) {
         orig(self);
-        IdleStopwatch.Restart();
+        IdleTimer = 0f;
     }
 
     private static int OnPlayerNormalUpdate(On.Celeste.Player.orig_NormalUpdate orig, Player self) {
         var res = orig(self);
         if (res != Player.StNormal) return res;
-        if (!self.IsIdle()) IdleStopwatch.Restart();
+        if (!self.IsIdle()) IdleTimer = 0f;
+        else if (!self.level.Paused) IdleTimer += Engine.DeltaTime;
         if (!WantsIdle) return res;
         IdlineModule.Settings.ForceIdle.ConsumePress();
         return self.GetStIdle();
